@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sosyal Medya Etki Tahmini</title>
+    <style>
+        :root {
+            --bg: #080b14;
+            --bg2: #0d1222;
+            --card: rgba(16, 23, 43, 0.72);
+            --text: #e8ecff;
+            --muted: #a3b1d6;
+            --primary: #6d5efc;
+            --primary-hover: #5f4fff;
+            --accent: #36d1dc;
+            --border: rgba(144, 167, 255, 0.24);
+            --field: rgba(8, 13, 28, 0.9);
+            --success-bg: rgba(16, 50, 42, 0.45);
+            --success-border: rgba(74, 222, 128, 0.45);
+            --error-bg: rgba(56, 16, 30, 0.5);
+            --error-border: rgba(251, 113, 133, 0.45);
+            --shadow: 0 25px 60px rgba(4, 7, 20, 0.7);
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Roboto, Arial, sans-serif;
+            background:
+                radial-gradient(circle at 8% 10%, #1a2a61 0%, transparent 35%),
+                radial-gradient(circle at 92% 5%, #16213e 0%, transparent 35%),
+                linear-gradient(145deg, var(--bg), var(--bg2));
+            color: var(--text);
+            min-height: 100vh;
+            padding: 42px 16px;
+        }
+
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(12px);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            padding: 30px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 36px;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+            text-shadow: 0 2px 18px rgba(109, 94, 252, 0.45);
+        }
+
+        .subtitle {
+            margin: 0 0 24px;
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .full { grid-column: 1 / -1; }
+        .field label {
+            display: block;
+            margin: 0 0 6px;
+            font-size: 13px;
+            color: #334155;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+        }
+
+        input, select {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 11px 12px;
+            font-size: 14px;
+            color: var(--text);
+            background: var(--field);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #8da2ff;
+            box-shadow: 0 0 0 3px rgba(109, 94, 252, 0.25);
+        }
+
+        button {
+            border: 0;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #fff;
+            padding: 12px 18px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+            box-shadow: 0 14px 28px rgba(54, 209, 220, 0.24);
+        }
+
+        button:hover {
+            background: linear-gradient(135deg, var(--primary-hover), #2bc8d4);
+            transform: translateY(-2px);
+        }
+
+        .result, .error {
+            margin-top: 18px;
+            border-radius: 12px;
+            padding: 14px 16px;
+        }
+
+        .result {
+            background: var(--success-bg);
+            border: 1px solid var(--success-border);
+        }
+
+        .error {
+            background: var(--error-bg);
+            border: 1px solid var(--error-border);
+            color: #b42318;
+        }
+
+        ul {
+            margin: 10px 0 0;
+            padding-left: 18px;
+            color: #bbf7d0;
+        }
+
+        @media (max-width: 760px) {
+            .card { padding: 22px; border-radius: 14px; }
+            h1 { font-size: 28px; }
+            form { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <section class="card">
+            <h1>Sosyal Medya Etki Tahmini</h1>
+            <p class="subtitle">Verileri seçerek yapay zeka modelinden anında etki tahmini alın.</p>
+
+            <form method="post" action="/predict-form">
+                <div class="field">
+                    <label for="age">Yaş</label>
+                    <input id="age" name="age" type="number" step="0.1" value="{{ form_data.get('age', '') }}" required />
+                </div>
+                <div class="field">
+                    <label for="gender">Cinsiyet</label>
+                    <select id="gender" name="gender" required>
+                        <option value="">Seçiniz</option>
+                        {% for v in ["Male", "Female"] %}
+                        <option value="{{ v }}" {% if form_data.get("gender") == v %}selected{% endif %}>{{ "Erkek" if v == "Male" else "Kadın" }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="academic_level">Eğitim Seviyesi</label>
+                    <select id="academic_level" name="academic_level" required>
+                        <option value="">Seçiniz</option>
+                        {% for v in ["High School", "Undergraduate", "Graduate"] %}
+                        <option value="{{ v }}" {% if form_data.get("academic_level") == v %}selected{% endif %}>
+                            {{ "Lise" if v == "High School" else ("Lisans" if v == "Undergraduate" else "Yüksek Lisans / Üstü") }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="country">Ülke</label>
+                    <select id="country" name="country" required>
+                        <option value="">Seçiniz</option>
+                        {% for country in country_options %}
+                        <option value="{{ country }}" {% if form_data.get("country") == country %}selected{% endif %}>{{ country }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="avg_daily_usage_hours">Günlük Ortalama Kullanım (Saat)</label>
+                    <input id="avg_daily_usage_hours" name="avg_daily_usage_hours" type="number" step="0.1" value="{{ form_data.get('avg_daily_usage_hours', '') }}" required />
+                </div>
+                <div class="field">
+                    <label for="most_used_platform">En Çok Kullanılan Platform</label>
+                    <select id="most_used_platform" name="most_used_platform" required>
+                        <option value="">Seçiniz</option>
+                        {% for platform in platform_options %}
+                        <option value="{{ platform }}" {% if form_data.get("most_used_platform") == platform %}selected{% endif %}>{{ platform }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="affects_academic_performance">Akademik Performansı Etkiliyor mu?</label>
+                    <select id="affects_academic_performance" name="affects_academic_performance" required>
+                        <option value="">Seçiniz</option>
+                        {% for v in ["No", "Yes"] %}
+                        <option value="{{ v }}" {% if form_data.get("affects_academic_performance") == v %}selected{% endif %}>{{ "Hayır" if v == "No" else "Evet" }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="sleep_hours_per_night">Gecelik Uyku Süresi (Saat)</label>
+                    <input id="sleep_hours_per_night" name="sleep_hours_per_night" type="number" step="0.1" value="{{ form_data.get('sleep_hours_per_night', '') }}" required />
+                </div>
+
+                <div class="field full">
+                    <label for="mental_health_score">Ruh Sağlığı Skoru</label>
+                    <input id="mental_health_score" name="mental_health_score" type="number" step="0.1" value="{{ form_data.get('mental_health_score', '') }}" required />
+                </div>
+
+                <div class="full">
+                    <button type="submit">Tahmin Et</button>
+                </div>
+            </form>
+
+            {% if result %}
+            <div class="result">
+                <strong>Tahmin Sonucu:</strong> {{ "Olumlu" if result.prediction == "Positive" else ("Nötr" if result.prediction == "Neutral" else "Olumsuz") }}
+                <ul>
+                    <li>Olumsuz Olasılığı: {{ "%.4f"|format(result.probabilities.Negative) }}</li>
+                    <li>Nötr Olasılığı: {{ "%.4f"|format(result.probabilities.Neutral) }}</li>
+                    <li>Olumlu Olasılığı: {{ "%.4f"|format(result.probabilities.Positive) }}</li>
+                </ul>
+            </div>
+            {% endif %}
+
+            {% if error %}
+            <div class="error">
+                <strong>Hata:</strong> {{ error }}
+            </div>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>
